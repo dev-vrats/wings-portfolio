@@ -1,0 +1,514 @@
+/* ================================================================
+   WINGS ENHANCE — Parallax, Animations & Smooth Transitions
+   Injected layer — works with existing React-compiled DOM
+   ================================================================ */
+
+/* ── 1. SCROLL PROGRESS BAR ────────────────────────────────────── */
+#wings-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 2px;
+  width: 0%;
+  background: linear-gradient(90deg, #2997ff 0%, #0071e3 50%, #2997ff 100%);
+  background-size: 200% 100%;
+  z-index: 99999;
+  transition: width 0.1s linear;
+  animation: progressShimmer 2s linear infinite;
+}
+
+@keyframes progressShimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* ── 2. PAGE LOAD OVERLAY ──────────────────────────────────────── */
+#wings-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 99998;
+  background: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 1rem;
+  transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1),
+              visibility 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+#wings-loader.wings-loaded {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+#wings-loader-logo {
+  font-family: 'Syncopate', 'Inter', sans-serif;
+  font-size: clamp(1.5rem, 4vw, 2.5rem);
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  animation: logoReveal 0.6s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+#wings-loader-bar {
+  width: 120px;
+  height: 1px;
+  background: rgba(255,255,255,0.2);
+  position: relative;
+  overflow: hidden;
+}
+
+#wings-loader-bar::after {
+  content: '';
+  position: absolute;
+  top: 0; left: -100%;
+  width: 100%; height: 100%;
+  background: #2997ff;
+  animation: loaderSweep 1s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+@keyframes logoReveal {
+  from { opacity: 0; transform: translateY(12px); letter-spacing: 0.6em; }
+  to   { opacity: 1; transform: translateY(0);    letter-spacing: 0.3em; }
+}
+
+@keyframes loaderSweep {
+  to { left: 100%; }
+}
+
+/* ── 3. SCROLL REVEAL SYSTEM ───────────────────────────────────── */
+.wings-reveal {
+  opacity: 0;
+  transform: translateY(40px);
+  transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1),
+              transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+  will-change: opacity, transform;
+}
+
+.wings-reveal.wings-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Staggered children reveal */
+.wings-stagger > *:nth-child(1)  { transition-delay: 0.05s; }
+.wings-stagger > *:nth-child(2)  { transition-delay: 0.12s; }
+.wings-stagger > *:nth-child(3)  { transition-delay: 0.19s; }
+.wings-stagger > *:nth-child(4)  { transition-delay: 0.26s; }
+.wings-stagger > *:nth-child(5)  { transition-delay: 0.33s; }
+.wings-stagger > *:nth-child(6)  { transition-delay: 0.40s; }
+.wings-stagger > *:nth-child(n+7){ transition-delay: 0.47s; }
+
+/* Slide-from-left variant */
+.wings-reveal-left {
+  opacity: 0;
+  transform: translateX(-40px);
+  transition: opacity 0.9s cubic-bezier(0.4, 0, 0.2, 1),
+              transform 0.9s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.wings-reveal-left.wings-visible {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+/* Slide-from-right variant */
+.wings-reveal-right {
+  opacity: 0;
+  transform: translateX(40px);
+  transition: opacity 0.9s cubic-bezier(0.4, 0, 0.2, 1),
+              transform 0.9s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.wings-reveal-right.wings-visible {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+/* Scale-in variant for media/cards */
+.wings-reveal-scale {
+  opacity: 0;
+  transform: scale(0.93);
+  transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1),
+              transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.wings-reveal-scale.wings-visible {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Word-split headline spans */
+.wings-word {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(60%) rotateX(-15deg);
+  transition: opacity 0.6s cubic-bezier(0.4, 0, 0.2, 1),
+              transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  transform-origin: top center;
+  backface-visibility: hidden;
+}
+.wings-word.wings-visible {
+  opacity: 1;
+  transform: translateY(0) rotateX(0);
+}
+
+/* ── 4. PARALLAX LAYERS ────────────────────────────────────────── */
+.wings-parallax {
+  will-change: transform;
+  transform: translateY(var(--wings-parallax-y, 0px));
+  transition: transform 0.05s linear;
+}
+
+.wings-parallax-slow {
+  will-change: transform;
+  transform: translateY(var(--wings-parallax-slow, 0px));
+  transition: transform 0.05s linear;
+}
+
+.wings-parallax-fast {
+  will-change: transform;
+  transform: translateY(var(--wings-parallax-fast, 0px));
+  transition: transform 0.05s linear;
+}
+
+/* ── 5. CURSOR SPOTLIGHT ───────────────────────────────────────── */
+#wings-spotlight {
+  position: fixed;
+  width: 600px;
+  height: 600px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(
+    circle at center,
+    rgba(41, 151, 255, 0.06) 0%,
+    transparent 70%
+  );
+  transition: opacity 0.4s ease;
+  opacity: 0;
+}
+
+body:not(.dark-mode) #wings-spotlight {
+  background: radial-gradient(
+    circle at center,
+    rgba(0, 113, 227, 0.05) 0%,
+    transparent 70%
+  );
+}
+
+/* ── 6. 3D CARD TILT ───────────────────────────────────────────── */
+.wings-card-3d {
+  transform-style: preserve-3d;
+  transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+              box-shadow 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  will-change: transform;
+}
+
+.wings-card-3d:hover {
+  box-shadow: 0 30px 60px -15px rgba(0,0,0,0.15),
+              0 0 0 1px rgba(41,151,255,0.08);
+}
+
+/* ── 7. MAGNETIC BUTTON ────────────────────────────────────────── */
+.wings-magnetic {
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  will-change: transform;
+}
+
+/* ── 8. FLOATING ANIMATIONS ────────────────────────────────────── */
+.wings-float {
+  animation: wingsFloat 4s ease-in-out infinite;
+}
+
+.wings-float-delay-1 { animation-delay: 0.5s; }
+.wings-float-delay-2 { animation-delay: 1s; }
+.wings-float-delay-3 { animation-delay: 1.5s; }
+
+@keyframes wingsFloat {
+  0%, 100% { transform: translateY(0px); }
+  50%       { transform: translateY(-10px); }
+}
+
+/* ── 9. BLOB / BACKGROUND ORBS ────────────────────────────────── */
+.wings-blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.4;
+  will-change: transform;
+  pointer-events: none;
+  animation: blobDrift 12s ease-in-out infinite alternate;
+}
+
+.wings-blob:nth-child(even) {
+  animation-direction: alternate-reverse;
+  animation-duration: 16s;
+}
+
+@keyframes blobDrift {
+  0%   { transform: translate(0, 0) scale(1); }
+  33%  { transform: translate(30px, -20px) scale(1.05); }
+  66%  { transform: translate(-20px, 15px) scale(0.95); }
+  100% { transform: translate(10px, 30px) scale(1.02); }
+}
+
+/* ── 10. GLASSMORPHISM GLOW PULSE ──────────────────────────────── */
+.glass {
+  animation: glassPulse 6s ease-in-out infinite;
+}
+
+.glass-dark {
+  animation: glassDarkPulse 6s ease-in-out infinite;
+}
+
+@keyframes glassPulse {
+  0%, 100% { backdrop-filter: blur(12px) brightness(1.02); }
+  50%       { backdrop-filter: blur(16px) brightness(1.04); }
+}
+
+@keyframes glassDarkPulse {
+  0%, 100% { backdrop-filter: blur(12px) brightness(0.98); }
+  50%       { backdrop-filter: blur(18px) brightness(1.02); }
+}
+
+/* ── 11. NAV ENHANCED ──────────────────────────────────────────── */
+nav, header {
+  transition: background 0.4s cubic-bezier(0.4,0,0.2,1),
+              box-shadow 0.4s cubic-bezier(0.4,0,0.2,1),
+              backdrop-filter 0.4s cubic-bezier(0.4,0,0.2,1) !important;
+}
+
+nav.wings-scrolled,
+header.wings-scrolled {
+  background: rgba(245,245,247,0.85) !important;
+  backdrop-filter: blur(20px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
+  box-shadow: 0 1px 0 rgba(0,0,0,0.08) !important;
+}
+
+/* ── 12. IMAGE REVEAL SHIMMER ──────────────────────────────────── */
+.wings-img-wrap {
+  position: relative;
+  overflow: hidden;
+}
+
+.wings-img-wrap::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 40%, rgba(255,255,255,0.15) 50%, transparent 60%);
+  background-size: 200% 100%;
+  animation: imgShimmer 2.5s ease-in-out infinite;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.wings-img-wrap:hover::after {
+  opacity: 1;
+}
+
+@keyframes imgShimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* ── 13. SECTION DIVIDER GRADIENT ──────────────────────────────── */
+.wings-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(0,0,0,0.08) 30%, rgba(0,0,0,0.12) 50%, rgba(0,0,0,0.08) 70%, transparent);
+  margin: 0;
+}
+
+/* ── 14. SCROLL INDICATOR ──────────────────────────────────────── */
+#wings-scroll-hint {
+  position: fixed;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  opacity: 1;
+  transition: opacity 0.5s ease;
+  pointer-events: none;
+}
+
+#wings-scroll-hint.wings-hidden {
+  opacity: 0;
+}
+
+#wings-scroll-hint span {
+  font-size: 0.6rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(0,0,0,0.35);
+  font-family: 'Inter', sans-serif;
+}
+
+#wings-scroll-hint .wings-scroll-line {
+  width: 1px;
+  height: 40px;
+  background: linear-gradient(to bottom, rgba(0,113,227,0.7), transparent);
+  animation: scrollDrop 1.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes scrollDrop {
+  0%   { transform: scaleY(0); transform-origin: top; opacity: 1; }
+  50%  { transform: scaleY(1); transform-origin: top; opacity: 1; }
+  51%  { transform: scaleY(1); transform-origin: bottom; opacity: 1; }
+  100% { transform: scaleY(0); transform-origin: bottom; opacity: 0; }
+}
+
+/* ── 15. COUNTER NUMBER ANIMATION ──────────────────────────────── */
+.wings-counter {
+  display: inline-block;
+  font-variant-numeric: tabular-nums;
+  transition: transform 0.3s ease;
+}
+
+/* ── 16. HERO GRADIENT ANIMATION ────────────────────────────────── */
+.wings-hero-gradient {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(41,151,255,0.08) 0%, transparent 60%);
+  animation: heroGlow 8s ease-in-out infinite alternate;
+}
+
+@keyframes heroGlow {
+  from { opacity: 0.6; transform: scale(1); }
+  to   { opacity: 1;   transform: scale(1.08); }
+}
+
+/* ── 17. SECTION ENTER FADE LINE ────────────────────────────────── */
+.wings-section-line {
+  display: block;
+  width: 0;
+  height: 2px;
+  background: linear-gradient(90deg, #2997ff, #0071e3);
+  border-radius: 999px;
+  transition: width 1s cubic-bezier(0.4,0,0.2,1) 0.3s;
+  margin-bottom: 1.5rem;
+}
+
+.wings-visible .wings-section-line,
+.wings-reveal.wings-visible ~ .wings-section-line {
+  width: 3rem;
+}
+
+/* ── 18. VIDEO OVERLAY FADE ─────────────────────────────────────── */
+video {
+  transition: filter 0.8s cubic-bezier(0.4,0,0.2,1);
+}
+
+video.wings-video-reveal {
+  filter: brightness(0);
+}
+
+video.wings-video-reveal.wings-visible {
+  filter: brightness(1);
+}
+
+/* ── 19. LINK UNDERLINE ANIMATION ───────────────────────────────── */
+a:not([class*="btn"]):not([class*="button"]):not([class*="rounded"]) {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-position: 0% 100%;
+  background-repeat: no-repeat;
+  background-size: 0% 1px;
+  transition: background-size 0.3s cubic-bezier(0.4,0,0.2,1);
+}
+
+a:not([class*="btn"]):not([class*="button"]):not([class*="rounded"]):hover {
+  background-size: 100% 1px;
+}
+
+/* ── 20. BUTTON PRESS FEEL ──────────────────────────────────────── */
+button, [role="button"] {
+  transition: transform 0.15s cubic-bezier(0.4,0,0.2,1),
+              box-shadow 0.15s cubic-bezier(0.4,0,0.2,1) !important;
+}
+
+button:active, [role="button"]:active {
+  transform: scale(0.97) !important;
+}
+
+/* ── 21. REDUCED MOTION SAFETY ──────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .wings-reveal,
+  .wings-reveal-left,
+  .wings-reveal-right,
+  .wings-reveal-scale,
+  .wings-word {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .wings-float,
+  .wings-blob,
+  #wings-loader-bar::after,
+  #wings-loader-logo,
+  .wings-hero-gradient,
+  #wings-scroll-hint .wings-scroll-line {
+    animation: none !important;
+  }
+
+  .wings-card-3d {
+    transform: none !important;
+  }
+
+  #wings-progress {
+    animation: none !important;
+  }
+}
+
+/* ── 22. DARK SECTION OVERRIDES ─────────────────────────────────── */
+section[class*="bg-[#000000]"],
+section[class*="bg-black"],
+div[class*="bg-[#000000]"],
+div[class*="bg-black"],
+div[class*="bg-[#111111]"] {
+  position: relative;
+}
+
+/* ── 23. SMOOTH IMAGE LOAD ──────────────────────────────────────── */
+img {
+  transition: opacity 0.5s ease;
+}
+
+img[loading="lazy"] {
+  opacity: 0;
+}
+
+img.wings-img-loaded {
+  opacity: 1;
+}
+
+/* ── 24. SECTION PADDING SMOOTH ─────────────────────────────────── */
+section {
+  scroll-margin-top: 80px;
+}
+
+/* ── 25. SCROLLBAR STYLING ───────────────────────────────────────── */
+::-webkit-scrollbar {
+  width: 4px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(0,113,227,0.3);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(0,113,227,0.6);
+}
